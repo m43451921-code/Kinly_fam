@@ -1,0 +1,13 @@
+{
+  "name": "Kinly — Tu familia, más cerca",
+  "short_name": "Kinly",
+  "description": "Una red familiar privada, diseñada primero para el teléfono.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fffdfb",
+  "theme_color": "#fff9f5",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

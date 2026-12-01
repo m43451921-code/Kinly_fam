@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff9f5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Kinly" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon.svg" />
+    <title>Kinly — Tu familia, más cerca</title>
+    <style>
+      :root {
+        --ink: #261d1b;
+        --muted: #786e69;
+        --line: #eee6e1;
+        --paper: #fffdfb;
+        --soft: #fff7f2;
+        --rose: #e85d75;
+        --rose-dark: #c84560;
+        --apricot: #ffbd83;
+        --lavender: #b9a8f1;
+        --mint: #86d6b2;
+        --nav-h: 72px;
+      }
+
+      * { box-sizing: border-box; }
+      html { background: var(--paper); }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button, input, textarea { font: inherit; }
+      button { border: 0; cursor: pointer; }
+      button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid rgba(232, 93, 117, .35); outline-offset: 2px; }
+      #app { min-height: 100dvh; max-width: 720px; margin: 0 auto; background: var(--paper); }
+      .app-header {
+        height: 64px; padding: env(safe-area-inset-top) 18px 0; display: flex; align-items: center; justify-content: space-between;
+        position: sticky; top: 0; z-index: 10; background: rgba(255,253,251,.94); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(238,230,225,.75);
+      }
+      .brand { font-size: 25px; letter-spacing: -1.2px; font-weight: 800; color: var(--ink); }
+      .brand-dot { color: var(--rose); }
+      .icon-button { width: 44px; height: 44px; border-radius: 50%; background: transparent; color: var(--ink); display: grid; place-items: center; }
+      .icon-button:active, .nav-button:active { transform: scale(.93); }
+      .header-actions { display: flex; gap: 2px; }
+      .badge-wrap { position: relative; }
+      .dot { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--rose); border: 2px solid var(--paper); }
+      .view { display: none; padding: 12px 0 calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px); min-height: calc(100dvh - 64px); }
+      .view.active { display: block; }
+      .view-heading { padding: 10px 18px 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+      .view-heading h1 { margin: 0; font-size: 25px; letter-spacing: -1px; }
+      .view-heading p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+      .section-title { padding: 0 18px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 800; }
+      .text-button { color: var(--rose-dark); background: transparent; font-size: 14px; font-weight: 800; padding: 8px 0; }
+      .story-row { display: flex; gap: 14px; overflow-x: auto; padding: 0 18px 16px; scrollbar-width: none; }
+      .story-row::-webkit-scrollbar { display: none; }
+      .story { flex: 0 0 66px; display: grid; gap: 5px; justify-items: center; background: transparent; padding: 0; color: var(--ink); }
+      .story-ring { width: 62px; height: 62px; border-radius: 50%; padding: 3px; background: conic-gradient(from 225deg, var(--rose), var(--apricot), var(--lavender), var(--rose)); }
+      .story.mine .story-ring { background: var(--mint); }
+      .avatar { width: 100%; height: 100%; border: 3px solid var(--paper); display: grid; place-items: center; border-radius: 50%; color: white; font-weight: 800; font-size: 18px; }
+      .avatar.peach { background: #e98762; }.avatar.plum { background: #78526e; }.avatar.blue { background: #6189af; }.avatar.green { background: #549779; }.avatar.mine { background: var(--rose); }
+      .story-name { max-width: 67px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .quick-post { margin: 2px 18px 18px; padding: 10px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 18px; background: white; box-shadow: 0 4px 18px rgba(75, 43, 31, .04); }
+      .quick-post .mini-avatar { width: 34px; height: 34px; font-size: 13px; }
+      .quick-entry { flex: 1; text-align: left; color: var(--muted); background: var(--soft); border-radius: 12px; padding: 11px 13px; font-size: 14px; }
+      .feed { display: grid; gap: 18px; }
+      .empty-state { margin: 2px 18px; padding: 24px 18px; color: var(--muted); background: var(--soft); border-radius: 18px; text-align: center; font-size: 14px; line-height: 1.45; }
+      .empty-state b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 15px; }
+      .empty-state .text-button { display: inline-block; margin-top: 5px; }
+      .post { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: white; }
+      .post-head { padding: 12px 18px; display: flex; align-items: center; gap: 10px; }
+      .post-head .mini-avatar { width: 38px; height: 38px; font-size: 14px; }
+      .post-name { font-weight: 800; font-size: 14px; }
+      .post-sub { margin-top: 2px; color: var(--muted); font-size: 12px; }
+      .more { margin-left: auto; background: transparent; font-weight: 900; font-size: 20px; color: var(--muted); }
+      .post-media { width: 100%; aspect-ratio: 1 / .86; display: grid; place-items: center; overflow: hidden; position: relative; background: linear-gradient(130deg, #ffe1d2, #ffc1a4 52%, #d58775); }
+      .post-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .scene { width: min(75%, 390px); height: 65%; position: relative; }
+      .sun { position: absolute; top: 3%; right: 15%; width: 24%; aspect-ratio: 1; border-radius: 50%; background: #ffd97c; opacity: .95; }
+      .hill { position: absolute; bottom: 0; width: 76%; height: 62%; border-radius: 50% 50% 0 0; background: #9c7464; left: -8%; transform: rotate(-8deg); }.hill.two { left: 40%; height: 42%; background: #755a55; transform: rotate(9deg); }
+      .house { position: absolute; bottom: 7%; left: 42%; width: 29%; height: 40%; background: #faf2e9; border-radius: 2px; }.house:before { content: ""; position: absolute; width: 125%; height: 65%; background: #b05b54; top: -35%; left: -12%; clip-path: polygon(50% 0, 100% 100%, 0 100%); }.house:after { content:""; position:absolute; width:22%; height:43%; bottom:0; left:39%; background:#885047; border-radius:10px 10px 0 0; }
+      .post-foot { padding: 11px 18px 15px; }
+      .post-actions { display: flex; align-items: center; gap: 7px; }
+      .action { background: transparent; color: var(--ink); padding: 7px; border-radius: 50%; font-size: 23px; line-height: 1; }
+      .action.liked { color: var(--rose); }
+      .save-action { margin-left: auto; }
+      .likes { margin-top: 6px; font-size: 13px; font-weight: 800; }
+      .caption { margin: 7px 0 0; font-size: 14px; line-height: 1.4; }.caption b { margin-right: 4px; }
+      .comments-link { margin-top: 7px; padding: 0; color: var(--muted); background: transparent; font-size: 13px; }
+      .post-time { margin-top: 7px; color: var(--muted); font-size: 10px; letter-spacing: .4px; text-transform: uppercase; }
+      .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding: 8px max(10px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-right)); display: flex; justify-content: center; gap: clamp(10px, 7vw, 48px); background: rgba(255,253,251,.96); backdrop-filter: blur(14px); border-top: 1px solid var(--line); z-index: 20; }
+      .nav-button { width: 48px; height: 52px; display: grid; place-items: center; gap: 1px; background: transparent; color: var(--muted); border-radius: 14px; padding: 5px; }
+      .nav-button svg { width: 23px; height: 23px; stroke-width: 2.1; }.nav-button span { font-size: 10px; font-weight: 700; }.nav-button.active { color: var(--ink); }.nav-button.create { color: white; }.nav-button.create svg { background: var(--ink); border-radius: 11px; padding: 7px; width: 35px; height: 35px; }
+      .calendar-toolbar { padding: 0 18px 14px; display: flex; align-items: center; justify-content: space-between; }.month-title { font-size: 18px; font-weight: 800; }.month-controls { display: flex; gap: 4px; }.circle-small { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: white; font-size: 20px; color: var(--ink); }
+      .calendar { margin: 0 12px; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: white; }.weekdays, .days { display: grid; grid-template-columns: repeat(7, 1fr); }.weekdays { border-bottom: 1px solid var(--line); }.weekday { padding: 11px 0; color: var(--muted); text-align: center; font-size: 11px; font-weight: 800; }.day { position: relative; min-height: 54px; display: grid; place-items: start center; padding: 9px 2px; color: var(--ink); background: white; border-right: 1px solid #f5efeb; border-bottom: 1px solid #f5efeb; font-size: 13px; }.day:nth-child(7n) { border-right: 0; }.day.empty { background: #fdfaf8; }.date-num { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; }.day.today .date-num { background: var(--ink); color: white; }.event-dot-row { position: absolute; bottom: 7px; display: flex; gap: 3px; }.event-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--rose); }.event-dot:nth-child(2) { background: var(--lavender); }.event-dot:nth-child(3) { background: var(--mint); }.day.has-events { cursor: pointer; }
+      .agenda { margin-top: 22px; }.event-list { padding: 0 18px; display: grid; gap: 10px; }.event-card { display: grid; grid-template-columns: 50px 1fr auto; align-items: center; gap: 12px; padding: 13px; background: var(--soft); border-radius: 16px; }.event-date { text-align: center; color: var(--rose-dark); font-size: 12px; font-weight: 800; text-transform: uppercase; }.event-date b { display: block; color: var(--ink); font-size: 21px; line-height: 1.05; }.event-copy b { display: block; font-size: 14px; }.event-copy span { color: var(--muted); font-size: 12px; }.event-badge { color: #3d755b; background: #e5f5eb; border-radius: 12px; padding: 6px 8px; font-size: 11px; font-weight: 800; }
+      .fab { margin: 18px; width: calc(100% - 36px); display: flex; justify-content: center; align-items: center; gap: 8px; background: var(--ink); color: white; border-radius: 15px; padding: 15px; font-weight: 800; }.fab:active { background: #493a36; }
+      .composer { margin: 0 18px; display: grid; gap: 15px; }.composer-preview { width: 100%; aspect-ratio: 1.1; display: grid; place-items: center; overflow: hidden; color: var(--muted); background: var(--soft); border: 1.5px dashed #dfd2ca; border-radius: 22px; }.composer-preview img { width: 100%; height: 100%; object-fit: cover; }.upload-label { display: grid; place-items: center; gap: 8px; width: 100%; height: 100%; cursor: pointer; font-size: 14px; font-weight: 800; }.upload-label small { color: var(--muted); font-weight: 500; }.upload-label input { display: none; }.caption-input, .modal input, .modal textarea { width: 100%; padding: 14px; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 14px; font-size: 16px; }.caption-input { min-height: 108px; resize: vertical; }.primary-button { width: 100%; color: white; background: var(--rose); border-radius: 15px; padding: 15px; font-weight: 800; }.primary-button:active { background: var(--rose-dark); }.secondary-button { width: 100%; color: var(--ink); background: var(--soft); border-radius: 15px; padding: 14px; font-weight: 800; }
+      .activity-list { padding: 0 18px; display: grid; gap: 6px; }.activity-item { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }.activity-item .mini-avatar { flex: 0 0 40px; width: 40px; height: 40px; font-size: 14px; }.activity-item b { font-weight: 800; }.activity-item span { color: var(--muted); }.activity-time { margin-left: auto; color: var(--muted); font-size: 11px; white-space: nowrap; }
+      .profile-top { padding: 12px 18px 20px; text-align: center; }.profile-avatar { width: 86px; height: 86px; margin: 0 auto 10px; font-size: 29px; }.profile-top h1 { margin: 0; font-size: 22px; }.profile-top p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }.stats { display: flex; justify-content: center; gap: 28px; margin-top: 18px; }.stat b, .stat span { display: block; }.stat b { font-size: 17px; }.stat span { color: var(--muted); font-size: 12px; }.profile-actions { padding: 0 18px; display: flex; gap: 10px; }.profile-actions button { flex: 1; }.family-note { margin: 18px; padding: 14px; display: flex; gap: 12px; align-items: flex-start; background: #f7f0ff; border-radius: 16px; color: #523e7d; font-size: 13px; line-height: 1.4; }.family-note strong { display: block; margin-bottom: 2px; }.profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 22px; }.grid-post { aspect-ratio: 1; display: grid; place-items: center; color: white; font-size: 25px; font-weight: 800; }.grid-post:nth-child(1) { background: #bf7f6f; }.grid-post:nth-child(2) { background: #8a9b72; }.grid-post:nth-child(3) { background: #7873a5; }
+      .modal-backdrop { position: fixed; inset: 0; z-index: 40; display: none; align-items: flex-end; background: rgba(30, 20, 17, .42); }.modal-backdrop.open { display: flex; }.modal { width: 100%; max-width: 720px; max-height: 87dvh; overflow-y: auto; padding: 12px 18px calc(26px + env(safe-area-inset-bottom)); background: var(--paper); border-radius: 24px 24px 0 0; animation: rise .22s ease-out; }.handle { width: 40px; height: 4px; margin: 0 auto 16px; background: #d8cec8; border-radius: 4px; }.modal h2 { margin: 0; font-size: 21px; letter-spacing: -.5px; }.modal p { margin: 5px 0 18px; color: var(--muted); font-size: 14px; line-height: 1.45; }.modal form { display: grid; gap: 12px; }.field-label { margin: 2px 0 -7px; font-size: 13px; font-weight: 800; }.modal textarea { min-height: 86px; resize: vertical; }.modal-actions { display: flex; gap: 10px; margin-top: 3px; }.modal-actions button { flex: 1; }.delete-button { color: var(--rose-dark); background: transparent; padding: 10px 0; font-weight: 800; }.comment-list { display: grid; gap: 12px; max-height: 34dvh; overflow-y: auto; padding: 2px 0; }.comment { font-size: 14px; line-height: 1.4; }.comment b { margin-right: 4px; }.comment-form { display: flex; gap: 8px; margin-top: 14px; }.comment-form input { flex: 1; }.comment-form button { width: auto; padding: 0 15px; }
+      .onboarding { position: fixed; inset: 0; z-index: 60; display: none; align-items: flex-end; background: linear-gradient(180deg, rgba(75,47,42,.15), rgba(35,18,15,.58)); }.onboarding.open { display: flex; }.welcome-card { width: 100%; max-width: 720px; padding: 30px 22px calc(26px + env(safe-area-inset-bottom)); background: var(--paper); border-radius: 28px 28px 0 0; }.welcome-art { width: 88px; height: 88px; display: grid; place-items: center; margin-bottom: 20px; border-radius: 30px; background: linear-gradient(135deg, #ffc3ad, #e85d75); color: white; font-size: 39px; box-shadow: 0 12px 30px rgba(232,93,117,.22); }.welcome-card h1 { margin: 0; font-size: 30px; letter-spacing: -1.25px; }.welcome-card p { margin: 8px 0 22px; color: var(--muted); line-height: 1.5; }.welcome-card input { margin-bottom: 10px; }.install-tip { margin-top: 15px; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.45; }
+      .form-toggle { display: block; width: 100%; margin-top: 4px; color: var(--rose-dark); background: transparent; font-weight: 800; font-size: 14px; }.family-split { display: grid; gap: 12px; margin-top: 4px; }.family-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; text-align: center; }.family-or:before, .family-or:after { content: ""; flex: 1; height: 1px; background: var(--line); }.invite-code { margin: 10px 0 0; color: #523e7d; font-size: 13px; line-height: 1.45; }.invite-code b { letter-spacing: 1px; }
+      .toast { position: fixed; z-index: 70; left: 50%; bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; color: white; background: #302724; padding: 11px 15px; border-radius: 13px; font-size: 13px; font-weight: 700; transition: .2s ease; }.toast.show { transform: translate(-50%, 0); opacity: 1; }
+      @keyframes rise { from { transform: translateY(20px); opacity: .5; } to { transform: translateY(0); opacity: 1; } }
+      @media (min-width: 721px) { body { background: #f3eeea; } #app { min-height: 100dvh; box-shadow: 0 0 0 1px var(--line), 0 8px 42px rgba(79,50,40,.08); }.bottom-nav { left: 50%; max-width: 720px; transform: translateX(-50%); }.modal-backdrop, .onboarding { justify-content: center; }.modal, .welcome-card { border-radius: 24px; margin-bottom: 6dvh; }.modal { max-width: 540px; }.welcome-card { max-width: 480px; } }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <header class="app-header">
+        <button class="brand" data-tab="feed" aria-label="Open feed">kinly<span class="brand-dot">.</span></button>
+        <div class="header-actions">
+          <button class="icon-button" id="installButton" aria-label="Instalar Kinly" title="Instalar app">⇩</button>
+          <button class="icon-button badge-wrap" data-tab="activity" aria-label="Abrir actividad">♡</button>
+        </div>
+      </header>
+
+      <main>
+        <section id="feed" class="view active" aria-label="Novedades de la familia">
+          <div class="story-row" id="stories"></div>
+          <div class="quick-post">
+            <div class="avatar mini-avatar mine" id="quickAvatar">Y</div>
+            <button class="quick-entry" data-tab="create">Comparte algo con tu familia…</button>
+          </div>
+          <div class="feed" id="feedList"></div>
+        </section>
+
+        <section id="calendar" class="view" aria-label="Calendario familiar">
+          <div class="view-heading"><div><h1>Calendario familiar</h1><p>Tus planes familiares, en un solo lugar</p></div><button class="text-button" id="todayButton">Hoy</button></div>
+          <div class="calendar-toolbar"><div class="month-title" id="monthTitle"></div><div class="month-controls"><button class="circle-small" id="previousMonth" aria-label="Mes anterior">‹</button><button class="circle-small" id="nextMonth" aria-label="Mes siguiente">›</button></div></div>
+          <div class="calendar"><div class="weekdays" aria-hidden="true"><div class="weekday">S</div><div class="weekday">M</div><div class="weekday">T</div><div class="weekday">W</div><div class="weekday">T</div><div class="weekday">F</div><div class="weekday">S</div></div><div class="days" id="calendarDays"></div></div>
+          <div class="agenda"><div class="section-title"><span>Próximamente</span><button class="text-button" id="newEventButton">Agregar evento</button></div><div class="event-list" id="eventList"></div></div>
+          <button class="fab" id="calendarFab">＋ Agregar al calendario</button>
+        </section>
+
+        <section id="create" class="view" aria-label="Crear una publicación">
+          <div class="view-heading"><div><h1>Nuevo recuerdo</h1><p>Guárdalo en tu rincón familiar</p></div></div>
+          <form class="composer" id="postForm">
+            <div class="composer-preview" id="previewBox"><label class="upload-label" for="imageInput"><span style="font-size:30px">▧</span><span>Elige una foto</span><small>Opcional — se guarda en este dispositivo</small><input id="imageInput" type="file" accept="image/*" /></label></div>
+            <textarea id="captionInput" class="caption-input" maxlength="320" placeholder="Escribe algo bonito…"></textarea>
+            <button class="primary-button" type="submit">Compartir con la familia</button>
+          </form>
+        </section>
+
+        <section id="activity" class="view" aria-label="Actividad familiar"><div class="view-heading"><div><h1>Momentos</h1><p>Lo que sucede en tu espacio familiar</p></div></div><div class="activity-list" id="activityList"></div></section>
+
+        <section id="profile" class="view" aria-label="Tu perfil">
+          <div class="profile-top"><div class="avatar mine profile-avatar" id="profileAvatar">T</div><h1 id="profileName">Tú</h1><p>Tu rincón familiar</p><div class="stats"><div class="stat"><b id="postCount">0</b><span>publicaciones</span></div><div class="stat"><b id="eventCount">0</b><span>planes</span></div><div class="stat"><b>∞</b><span>recuerdos</span></div></div></div>
+          <div class="profile-actions"><button class="secondary-button" id="editProfileButton">Editar nombre</button><button class="secondary-button" id="showInstallButton">Instalar app</button><button class="secondary-button" id="signOutButton">Salir</button></div>
+          <div class="family-note"><span style="font-size:22px">✦</span><div><strong>Tu círculo, tu espacio</strong><span id="familyInfo">Tus publicaciones y planes se comparten solo con las personas que se unan a tu círculo.</span><div class="invite-code" id="inviteCodeBox" hidden>Código para invitar: <b id="inviteCode"></b> <button class="text-button" id="copyInviteButton">Copiar</button></div></div></div>
+          <div class="section-title"><span>Tus recuerdos</span></div><div class="profile-grid" id="profileGrid"></div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-button active" data-tab="feed" aria-label="Inicio"><span aria-hidden="true">⌂</span><span>Inicio</span></button>
+        <button class="nav-button" data-tab="calendar" aria-label="Calendario"><span aria-hidden="true">▣</span><span>Agenda</span></button>
+        <button class="nav-button create" data-tab="create" aria-label="Crear publicación"><span aria-hidden="true">＋</span></button>
+        <button class="nav-button" data-tab="activity" aria-label="Actividad"><span aria-hidden="true">♡</span><span>Momentos</span></button>
+        <button class="nav-button" data-tab="profile" aria-label="Perfil"><span aria-hidden="true">◉</span><span>Tú</span></button>
+      </nav>
+    </div>
+
+    <div class="modal-backdrop" id="eventModal" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle"><div class="handle"></div><h2 id="eventModalTitle">Agregar un plan familiar</h2><p>Guarda aquí cumpleaños, comidas, juegos y cualquier plan que quieras recordar.</p><form id="eventForm"><label class="field-label" for="eventTitle">¿Qué va a pasar?</label><input id="eventTitle" required maxlength="70" placeholder="Ej. Cena de cumpleaños" /><label class="field-label" for="eventDate">Fecha</label><input id="eventDate" type="date" required /><label class="field-label" for="eventTime">Hora</label><input id="eventTime" type="time" /><label class="field-label" for="eventNotes">Una nota <span style="font-weight:500;color:var(--muted)">(opcional)</span></label><textarea id="eventNotes" maxlength="160" placeholder="Dónde es, qué llevar…"></textarea><div class="modal-actions"><button class="secondary-button" type="button" data-close="eventModal">Cancelar</button><button class="primary-button" type="submit">Agregar plan</button></div></form></div></div>
+    <div class="modal-backdrop" id="commentModal" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="commentModalTitle"><div class="handle"></div><h2 id="commentModalTitle">Comentarios en familia</h2><p>Deja una nota bonita.</p><div class="comment-list" id="commentList"></div><form class="comment-form" id="commentForm"><input id="commentInput" required maxlength="160" placeholder="Escribe un comentario…" /><button class="primary-button" type="submit">Enviar</button></form><button class="delete-button" type="button" data-close="commentModal">Cerrar</button></div></div>
+    <div class="modal-backdrop" id="editNameModal" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="editNameTitle"><div class="handle"></div><h2 id="editNameTitle">Tu nombre</h2><p>Así aparecerás en tu círculo familiar.</p><form id="editNameForm"><input id="editNameInput" required maxlength="24" placeholder="Tu nombre" /><div class="modal-actions"><button class="secondary-button" type="button" data-close="editNameModal">Cancelar</button><button class="primary-button" type="submit">Guardar nombre</button></div></form></div></div>
+    <div class="modal-backdrop" id="familyModal" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="familyModalTitle"><div class="handle"></div><h2 id="familyModalTitle">Conecta con tu familia</h2><p>Crea un círculo familiar y comparte el código privado, o usa el código que te mandaron.</p><div class="family-split"><form id="createFamilyForm"><label class="field-label" for="familyNameInput">Nombre del círculo</label><input id="familyNameInput" required maxlength="48" placeholder="Ej. La familia García" /><button class="primary-button" type="submit">Crear mi círculo</button></form><div class="family-or">o</div><form id="joinFamilyForm"><label class="field-label" for="inviteCodeInput">Código de invitación</label><input id="inviteCodeInput" required maxlength="16" autocomplete="off" placeholder="Ej. A1B2C3D4" style="text-transform:uppercase" /><button class="secondary-button" type="submit">Unirme a mi familia</button></form></div></div></div>
+    <div class="onboarding" id="onboarding" aria-hidden="true"><form class="welcome-card" id="authForm"><div class="welcome-art">♥</div><h1 id="authTitle">Tu familia, más cerca.</h1><p id="authCopy">Crea una cuenta para que tus publicaciones y planes se sincronicen con tu familia.</p><input id="nameInput" required maxlength="24" autocomplete="given-name" placeholder="¿Cómo te llamas?" aria-label="Tu nombre" /><input id="emailInput" required type="email" autocomplete="email" placeholder="Tu correo electrónico" aria-label="Tu correo electrónico" /><input id="passwordInput" required minlength="6" type="password" autocomplete="new-password" placeholder="Crea una contraseña (6 caracteres o más)" aria-label="Contraseña" /><button class="primary-button" id="authSubmit" type="submit">Crear cuenta</button><button class="form-toggle" id="authToggle" type="button">¿Ya tienes cuenta? Inicia sesión</button><div class="install-tip" id="authTip">Solo las personas que tengan el código de tu círculo podrán ver lo que compartes.</div></form></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script type="text/plain" data-legacy-local-app>
+      const KEY = 'kinly-family-v2';
+      const LEGACY_KEY = 'kinly-family-v1';
+      const LOCALE = 'es-ES';
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => [...document.querySelectorAll(selector)];
+      const palettes = ['peach', 'plum', 'blue', 'green'];
+      let deferredInstall = null;
+      let modalPostId = null;
+      let selectedImage = '';
+      let currentMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+      const defaults = () => ({
+        name: '',
+        posts: [],
+        events: [],
+        activity: []
+      });
+      const getState = () => {
+        try {
+          const current = localStorage.getItem(KEY);
+          if (current) return { ...defaults(), ...JSON.parse(current) };
+          const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || '{}');
+          return { ...defaults(), name: legacy.name || '' };
+        } catch { return defaults(); }
+      };
+      let state = getState();
+      const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+      const initial = (name) => (name || '?').trim().charAt(0).toUpperCase();
+      const esc = (value = '') => String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
+      const isoDate = (date) => { const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, '0'); const d = String(date.getDate()).padStart(2, '0'); return `${y}-${m}-${d}`; };
+      const prettyDate = (dateString) => new Date(`${dateString}T12:00:00`).toLocaleDateString(LOCALE, { month: 'short', day: 'numeric' });
+      const showToast = (message) => { const toast = $('#toast'); toast.textContent = message; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2300); };
+
+      function avatarMarkup(name, palette = 'mine', extra = '') { return `<div class="avatar ${palette} ${extra}">${esc(initial(name))}</div>`; }
+      function renderStories() {
+        const person = { name: state.name || 'Tú', avatar: 'mine' };
+        $('#stories').innerHTML = `<button class="story mine" data-tab="create" aria-label="Agregar a tu historia"><span class="story-ring">${avatarMarkup(person.name, person.avatar)}</span><span class="story-name">Tu historia</span></button>`;
+      }
+      function mediaMarkup(post) {
+        if (post.image) return `<img src="${post.image}" alt="Foto compartida por ${esc(post.name)}" />`;
+        return `<div class="scene" aria-label="Publicación sin foto"><span style="font-size:54px">✦</span></div>`;
+      }
+      function renderFeed() {
+        $('#feedList').innerHTML = state.posts.length ? state.posts.map(post => `<article class="post" data-post="${post.id}"><div class="post-head"><div class="mini-avatar">${avatarMarkup(post.name, post.avatar)}</div><div><div class="post-name">${esc(post.name)}</div><div class="post-sub">Círculo familiar</div></div><button class="more" aria-label="Más opciones">···</button></div><div class="post-media">${mediaMarkup(post)}</div><div class="post-foot"><div class="post-actions"><button class="action ${post.liked ? 'liked' : ''}" data-like="${post.id}" aria-label="${post.liked ? 'Quitar me gusta' : 'Me gusta'}">${post.liked ? '♥' : '♡'}</button><button class="action" data-comments="${post.id}" aria-label="Comentar">◌</button><button class="action" data-share="${post.id}" aria-label="Compartir">⌁</button><button class="action save-action" aria-label="Guardar publicación">⌑</button></div><div class="likes">${post.likes} Me gusta</div><p class="caption"><b>${esc(post.name)}</b>${esc(post.caption)}</p><button class="comments-link" data-comments="${post.id}">${post.comments.length ? `Ver ${post.comments.length} comentario${post.comments.length === 1 ? '' : 's'}` : 'Agregar un comentario'}</button><div class="post-time">${esc(post.time)}</div></div></article>`).join('') : '<div class="empty-state"><b>Tu espacio está listo</b>Comparte tu primer recuerdo con la familia cuando quieras.<br><button class="text-button" data-tab="create">Crear una publicación</button></div>';
+      }
+      function renderCalendar() {
+        const year = currentMonth.getFullYear(); const month = currentMonth.getMonth();
+        $('#monthTitle').textContent = currentMonth.toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
+        const firstDay = new Date(year, month, 1).getDay(); const daysInMonth = new Date(year, month + 1, 0).getDate(); const today = isoDate(new Date());
+        let cells = Array.from({ length: firstDay }, () => '<div class="day empty" aria-hidden="true"></div>');
+        for (let d = 1; d <= daysInMonth; d++) { const date = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; const events = state.events.filter(event => event.date === date); const dots = events.slice(0,3).map(() => '<span class="event-dot"></span>').join(''); cells.push(`<button class="day ${date === today ? 'today' : ''} ${events.length ? 'has-events' : ''}" data-date="${date}" aria-label="${new Date(`${date}T12:00:00`).toLocaleDateString(LOCALE,{weekday:'long', month:'long', day:'numeric'})}${events.length ? `, ${events.length} evento${events.length > 1 ? 's' : ''}` : ''}"><span class="date-num">${d}</span>${events.length ? `<span class="event-dot-row">${dots}</span>` : ''}</button>`); }
+        $('#calendarDays').innerHTML = cells.join('');
+        const upcoming = [...state.events].filter(event => event.date >= today).sort((a,b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`)).slice(0, 5);
+        $('#eventList').innerHTML = upcoming.length ? upcoming.map(event => { const dt = new Date(`${event.date}T12:00:00`); return `<div class="event-card"><div class="event-date"><b>${dt.getDate()}</b>${dt.toLocaleDateString(LOCALE,{month:'short'})}</div><div class="event-copy"><b>${esc(event.title)}</b><span>${event.time ? new Date(`${event.date}T${event.time}`).toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit' }) : 'Cuando sea'}${event.notes ? ` · ${esc(event.notes)}` : ''}</span></div><span class="event-badge">Plan</span></div>`; }).join('') : `<div class="empty-state"><b>Tu calendario está listo</b>Agrega cumpleaños, comidas, juegos y todos esos planes importantes.</div>`;
+      }
+      function renderActivity() {
+        const own = state.posts.filter(post => post.name === state.name).map(post => ({ name: 'Tú', avatar: 'mine', text: 'compartiste un recuerdo nuevo', time: post.time }));
+        const moments = [...own, ...state.activity].slice(0, 12);
+        $('#activityList').innerHTML = moments.length ? moments.map(item => `<div class="activity-item"><div class="mini-avatar">${avatarMarkup(item.name, item.avatar)}</div><div><b>${esc(item.name)}</b> <span>${esc(item.text)}</span></div><div class="activity-time">${esc(item.time)}</div></div>`).join('') : '<div class="empty-state"><b>Aún no hay actividad</b>Cuando publiques un recuerdo o agregues un plan, aparecerá aquí.</div>';
+      }
+      function renderProfile() {
+        const yours = state.posts.filter(post => post.name === state.name);
+        $('#quickAvatar').textContent = initial(state.name || 'Tú'); $('#profileAvatar').textContent = initial(state.name || 'Tú'); $('#profileName').textContent = state.name || 'Tú'; $('#postCount').textContent = yours.length; $('#eventCount').textContent = state.events.length;
+        $('#profileGrid').innerHTML = yours.length ? yours.slice(0, 9).map(post => `<div class="grid-post">${post.image ? `<img src="${post.image}" alt="Tu foto compartida" style="width:100%;height:100%;object-fit:cover">` : '✦'}</div>`).join('') : '<div class="empty-state" style="grid-column:1 / -1"><b>Aún no has compartido recuerdos</b>Tu primera publicación aparecerá aquí.</div>';
+      }
+      function renderAll() { renderStories(); renderFeed(); renderCalendar(); renderActivity(); renderProfile(); }
+      function showTab(tab) { $$('.view').forEach(view => view.classList.toggle('active', view.id === tab)); $$('.nav-button').forEach(button => button.classList.toggle('active', button.dataset.tab === tab)); window.scrollTo({ top: 0, behavior: 'instant' }); }
+      function openModal(id) { const modal = $(`#${id}`); modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); const first = modal.querySelector('input, textarea, button'); setTimeout(() => first?.focus(), 40); }
+      function closeModal(id) { const modal = $(`#${id}`); modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
+      function openEvent(date = isoDate(new Date())) { $('#eventForm').reset(); $('#eventDate').value = date; openModal('eventModal'); }
+      function openComments(id) { modalPostId = id; const post = state.posts.find(item => item.id === id); $('#commentList').innerHTML = post.comments.length ? post.comments.map(comment => `<div class="comment"><b>${esc(comment.name)}</b>${esc(comment.text)}</div>`).join('') : '<div class="comment" style="color:var(--muted)">Deja el primer comentario.</div>'; $('#commentForm').reset(); openModal('commentModal'); }
+      function updateName(name) { state.name = name.trim(); save(); renderAll(); }
+      function imageFromFile(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); }); }
+      function installApp() { if (deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.then(choice => { if (choice.outcome === 'accepted') showToast('Kinly se está instalando ✦'); deferredInstall = null; $('#installButton').style.display = 'none'; }); } else { showToast('En el menú de tu navegador, elige “Instalar app” o “Añadir a pantalla de inicio”.'); } }
+
+      document.addEventListener('click', async (event) => {
+        const tab = event.target.closest('[data-tab]'); if (tab) { showTab(tab.dataset.tab); return; }
+        const like = event.target.closest('[data-like]'); if (like) { const post = state.posts.find(item => item.id === like.dataset.like); post.liked = !post.liked; post.likes += post.liked ? 1 : -1; save(); renderFeed(); return; }
+        const comment = event.target.closest('[data-comments]'); if (comment) { openComments(comment.dataset.comments); return; }
+        const share = event.target.closest('[data-share]'); if (share) { const post = state.posts.find(item => item.id === share.dataset.share); const text = `${post.name}: ${post.caption}`; if (navigator.share) { try { await navigator.share({ title: 'Recuerdo familiar de Kinly', text }); } catch {} } else { await navigator.clipboard?.writeText(text); showToast('Texto de la publicación copiado'); } return; }
+        const close = event.target.closest('[data-close]'); if (close) { closeModal(close.dataset.close); return; }
+        const day = event.target.closest('[data-date]'); if (day) { openEvent(day.dataset.date); }
+      });
+      $$('.nav-button, .brand').forEach(button => button.addEventListener('keydown', event => { if (event.key === 'Enter') button.click(); }));
+      $('#previousMonth').addEventListener('click', () => { currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1); renderCalendar(); });
+      $('#nextMonth').addEventListener('click', () => { currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1); renderCalendar(); });
+      $('#todayButton').addEventListener('click', () => { currentMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1); renderCalendar(); });
+      $('#newEventButton').addEventListener('click', () => openEvent()); $('#calendarFab').addEventListener('click', () => openEvent());
+      $('#eventForm').addEventListener('submit', event => { event.preventDefault(); const title = $('#eventTitle').value.trim(); if (!title) return; const plan = { id: crypto.randomUUID?.() || String(Date.now()), title, date: $('#eventDate').value, time: $('#eventTime').value, notes: $('#eventNotes').value.trim() }; state.events.push(plan); state.activity.unshift({ name: 'Tú', avatar: 'mine', text: `agregaste “${title}” al calendario`, time: 'ahora' }); save(); renderAll(); closeModal('eventModal'); showTab('calendar'); showToast('Plan familiar agregado'); });
+      $('#commentForm').addEventListener('submit', event => { event.preventDefault(); const text = $('#commentInput').value.trim(); if (!text || !modalPostId) return; const post = state.posts.find(item => item.id === modalPostId); post.comments.push({ name: state.name, text }); save(); openComments(modalPostId); renderFeed(); });
+      $('#editProfileButton').addEventListener('click', () => { $('#editNameInput').value = state.name; openModal('editNameModal'); });
+      $('#editNameForm').addEventListener('submit', event => { event.preventDefault(); const name = $('#editNameInput').value.trim(); if (!name) return; updateName(name); closeModal('editNameModal'); showToast('Nombre guardado en este dispositivo'); });
+      $('#nameForm').addEventListener('submit', event => { event.preventDefault(); const name = $('#nameInput').value.trim(); if (!name) return; updateName(name); $('#onboarding').classList.remove('open'); $('#onboarding').setAttribute('aria-hidden','true'); showToast(`¡Bienvenido/a a Kinly, ${name}!`); });
+      $('#imageInput').addEventListener('change', async event => { const file = event.target.files[0]; if (!file) return; if (file.size > 2.5 * 1024 * 1024) { showToast('Elige una foto de menos de 2,5 MB para guardarla aquí.'); event.target.value = ''; return; } selectedImage = await imageFromFile(file); $('#previewBox').innerHTML = `<img src="${selectedImage}" alt="Vista previa de la foto" />`; });
+      $('#postForm').addEventListener('submit', event => { event.preventDefault(); const caption = $('#captionInput').value.trim(); if (!caption && !selectedImage) { showToast('Agrega una foto o escribe algo primero.'); return; } const post = { id: crypto.randomUUID?.() || String(Date.now()), name: state.name, avatar: 'mine', time: 'ahora', likes: 0, liked: false, caption: caption || 'Un nuevo recuerdo familiar ✦', image: selectedImage, comments: [] }; state.posts.unshift(post); state.activity.unshift({ name: 'Tú', avatar: 'mine', text: 'compartiste un recuerdo nuevo', time: 'ahora' }); save(); selectedImage = ''; $('#postForm').reset(); $('#previewBox').innerHTML = `<label class="upload-label" for="imageInput"><span style="font-size:30px">▧</span><span>Elige una foto</span><small>Opcional — se guarda en este dispositivo</small><input id="imageInput" type="file" accept="image/*" /></label>`; $('#imageInput').addEventListener('change', async event => { const file = event.target.files[0]; if (!file) return; if (file.size > 2.5 * 1024 * 1024) { showToast('Elige una foto de menos de 2,5 MB para guardarla aquí.'); return; } selectedImage = await imageFromFile(file); $('#previewBox').innerHTML = `<img src="${selectedImage}" alt="Vista previa de la foto" />`; }); renderAll(); showTab('feed'); showToast('Compartido con tu familia'); });
+      $('#installButton').addEventListener('click', installApp); $('#showInstallButton').addEventListener('click', installApp);
+      window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); deferredInstall = event; $('#installButton').style.display = 'grid'; });
+      window.addEventListener('appinstalled', () => { showToast('Kinly está listo en tu pantalla de inicio'); $('#installButton').style.display = 'none'; });
+      $$('.modal-backdrop').forEach(backdrop => backdrop.addEventListener('click', event => { if (event.target === backdrop) closeModal(backdrop.id); }));
+      if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      renderAll();
+      if (!state.name) { $('#onboarding').classList.add('open'); $('#onboarding').setAttribute('aria-hidden','false'); setTimeout(() => $('#nameInput').focus(), 250); }
+    </script>
+    <script src="app.js"></script>
+  </body>
+</html>
